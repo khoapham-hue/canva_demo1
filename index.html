@@ -1,0 +1,510 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ChevronRight, 
+  ChevronLeft, 
+  Palette, 
+  Layout, 
+  Type, 
+  Image as ImageIcon, 
+  Download, 
+  PlusCircle, 
+  Home,
+  CheckCircle2,
+  Lightbulb,
+  MousePointer2,
+  Upload,
+  Layers,
+  Trash2,
+  Move,
+  Type as TypeIcon,
+  Maximize2
+} from 'lucide-react';
+
+const steps = [
+  {
+    id: 1,
+    title: "Khởi đầu & Đăng ký",
+    icon: <Home className="w-8 h-8 text-blue-500" />,
+    content: "Truy cập trang web Canva.com và tạo tài khoản miễn phí của bạn. Bạn có thể đăng ký nhanh chóng bằng Google, Facebook hoặc Email.",
+    details: [
+      "Truy cập www.canva.com",
+      "Chọn 'Đăng ký' ở góc trên bên phải",
+      "Chọn phương thức đăng ký phù hợp",
+      "Xác nhận email nếu cần thiết"
+    ],
+    practice: "Nhấp vào nút mô phỏng 'Đăng ký' để trải nghiệm quy trình đăng nhập nhanh của Canva.",
+    color: "bg-blue-50"
+  },
+  {
+    id: 2,
+    title: "Chọn mẫu thiết kế",
+    icon: <Layout className="w-8 h-8 text-purple-500" />,
+    content: "Canva cung cấp hàng ngàn mẫu có sẵn cho mọi nhu cầu: từ bài đăng mạng xã hội đến thuyết trình chuyên nghiệp.",
+    details: [
+      "Sử dụng thanh tìm kiếm để tìm loại thiết kế",
+      "Chọn các danh mục gợi ý",
+      "Nhấp vào một mẫu bạn thích"
+    ],
+    practice: "Chọn kích thước khung hình mong muốn để xem Canva thiết lập không gian làm việc như thế nào.",
+    color: "bg-purple-50"
+  },
+  {
+    id: 3,
+    title: "Tùy chỉnh thành phần",
+    icon: <PlusCircle className="w-8 h-8 text-pink-500" />,
+    content: "Thêm biểu tượng, hình dạng và đồ họa từ thư viện 'Thành phần'.",
+    details: [
+      "Mở tab 'Thành phần' (Elements)",
+      "Tìm kiếm và thêm vào trang",
+      "Thay đổi màu sắc từng hình khối"
+    ],
+    practice: "Thêm các hình khối và thử thay đổi màu sắc của chúng bằng thanh công cụ phía trên.",
+    color: "bg-pink-50"
+  },
+  {
+    id: 4,
+    title: "Làm việc với hình ảnh",
+    icon: <ImageIcon className="w-8 h-8 text-orange-500" />,
+    content: "Tải lên hình ảnh cá nhân hoặc chọn từ kho ảnh của Canva.",
+    details: [
+      "Chọn tab 'Tải lên' (Uploads)",
+      "Kéo ảnh vào khung hình (Frames) để tự động cắt"
+    ],
+    practice: "Nhấp 'Tải ảnh' và xem cách ảnh tự động khớp vào khung hình tròn (Masking).",
+    color: "bg-orange-50"
+  },
+  {
+    id: 5,
+    title: "Văn bản & Kiểu chữ",
+    icon: <Type className="w-8 h-8 text-indigo-500" />,
+    content: "Thêm thông điệp với hàng trăm font chữ và hiệu ứng độc đáo.",
+    details: [
+      "Nhấn 'T' hoặc chọn tab 'Văn bản'",
+      "Thay đổi font, kích thước và định dạng chữ"
+    ],
+    practice: "Nhập nội dung và thay đổi font chữ để cảm nhận sự thay đổi phong cách thiết kế.",
+    color: "bg-indigo-50"
+  },
+  {
+    id: 6,
+    title: "Màu sắc & Thương hiệu",
+    icon: <Palette className="w-8 h-8 text-teal-500" />,
+    content: "Sử dụng bảng màu hài hòa để thiết kế chuyên nghiệp hơn.",
+    details: [
+      "Chọn bảng màu gợi ý từ ảnh",
+      "Đổi màu nền cho toàn bộ trang"
+    ],
+    practice: "Chọn một màu nền phù hợp để làm nổi bật các thành phần bạn đã thêm.",
+    color: "bg-teal-50"
+  },
+  {
+    id: 7,
+    title: "Xuất bản & Chia sẻ",
+    icon: <Download className="w-8 h-8 text-green-500" />,
+    content: "Tải xuống hoặc chia sẻ trực tiếp tác phẩm của bạn.",
+    details: [
+      "Chọn nút 'Chia sẻ'",
+      "Chọn chất lượng và định dạng (PNG, PDF)"
+    ],
+    practice: "Hoàn tất bản thiết kế và nhấn 'Tải xuống' để xem kết quả cuối cùng.",
+    color: "bg-green-50"
+  }
+];
+
+const FONTS = [
+  { name: 'Sans Serif', class: 'font-sans' },
+  { name: 'Serif', class: 'font-serif' },
+  { name: 'Mono', class: 'font-mono' },
+  { name: 'Black Letter', class: 'font-black' }
+];
+
+const COLORS = ['#FFADAD', '#FFD6A5', '#FDFFB6', '#CAFFBF', '#9BF6FF', '#A0C4FF', '#BDB2FF', '#FFC6FF'];
+
+export default function App() {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [canvasState, setCanvasState] = useState({
+    bgColor: '#ffffff',
+    text: 'Thiết kế của tôi',
+    fontFamily: 'font-sans',
+    hasImage: false,
+    elements: [],
+    isRegistered: false,
+    format: '1:1',
+    selectedId: null
+  });
+
+  const nextStep = () => {
+    if (currentStep < steps.length - 1) setCurrentStep(prev => prev + 1);
+  };
+
+  const prevStep = () => {
+    if (currentStep > 0) setCurrentStep(prev => prev - 1);
+  };
+
+  const progress = ((currentStep + 1) / steps.length) * 100;
+
+  // Simulator Actions
+  const addElement = (type) => {
+    const newEl = { id: Date.now(), type, color: '#3b82f6', x: Math.random() * 60, y: Math.random() * 60 };
+    setCanvasState(prev => ({ ...prev, elements: [...prev.elements, newEl], selectedId: newEl.id }));
+  };
+
+  const removeElement = (id) => {
+    setCanvasState(prev => ({ 
+      ...prev, 
+      elements: prev.elements.filter(el => el.id !== id),
+      selectedId: prev.selectedId === id ? null : prev.selectedId
+    }));
+  };
+
+  const updateElementColor = (color) => {
+    if (!canvasState.selectedId) return;
+    setCanvasState(prev => ({
+      ...prev,
+      elements: prev.elements.map(el => el.id === prev.selectedId ? { ...el, color } : el)
+    }));
+  };
+
+  const renderSimulatedArea = () => {
+    switch (currentStep) {
+      case 0: // Đăng ký
+        return (
+          <div className="flex flex-col items-center justify-center h-full space-y-6">
+            <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-xs transform transition-all">
+              <h3 className="text-gray-800 font-bold text-center mb-6">Đăng ký thành viên</h3>
+              <button 
+                onClick={() => setCanvasState({...canvasState, isRegistered: true})}
+                className="w-full flex items-center justify-center gap-3 border-2 border-gray-100 p-3 rounded-xl hover:bg-gray-50 transition-all mb-3"
+              >
+                <div className="w-5 h-5 bg-red-500 rounded-full"></div>
+                <span className="text-sm font-bold text-gray-600">Tiếp tục với Google</span>
+              </button>
+              <button className="w-full flex items-center justify-center gap-3 border-2 border-gray-100 p-3 rounded-xl hover:bg-gray-50 transition-all">
+                <div className="w-5 h-5 bg-blue-600 rounded-full"></div>
+                <span className="text-sm font-bold text-gray-600">Tiếp tục với Facebook</span>
+              </button>
+              {canvasState.isRegistered && (
+                <div className="mt-4 p-3 bg-green-50 text-green-600 rounded-lg text-xs font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" /> Đã đăng ký thành công!
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      case 1: // Mẫu
+        return (
+          <div className="flex flex-col h-full">
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <button 
+                onClick={() => setCanvasState({...canvasState, format: '1:1'})} 
+                className={`p-4 border-2 rounded-2xl transition-all ${canvasState.format === '1:1' ? 'border-blue-500 bg-blue-50/10' : 'border-white/5 bg-white/5'}`}
+              >
+                <div className="w-12 h-12 bg-gray-400/20 mb-2 mx-auto rounded"></div>
+                <span className="text-[10px] text-white font-bold block">Bài đăng Instagram</span>
+              </button>
+              <button 
+                onClick={() => setCanvasState({...canvasState, format: '9:16'})} 
+                className={`p-4 border-2 rounded-2xl transition-all ${canvasState.format === '9:16' ? 'border-blue-500 bg-blue-50/10' : 'border-white/5 bg-white/5'}`}
+              >
+                <div className="w-8 h-12 bg-gray-400/20 mb-2 mx-auto rounded"></div>
+                <span className="text-[10px] text-white font-bold block">Câu chuyện (Story)</span>
+              </button>
+            </div>
+            <div className="flex-1 flex items-center justify-center bg-black/20 rounded-2xl overflow-hidden p-4">
+              <div 
+                className="bg-white shadow-2xl transition-all duration-500" 
+                style={{ aspectRatio: canvasState.format === '1:1' ? '1/1' : '9/16', height: '80%' }}
+              ></div>
+            </div>
+          </div>
+        );
+      case 2: // Thành phần
+        return (
+          <div className="flex flex-col h-full space-y-4">
+            <div className="flex gap-2 items-center bg-white/5 p-2 rounded-xl">
+              <button onClick={() => addElement('circle')} className="bg-white/10 hover:bg-white/20 text-white text-[10px] px-3 py-1.5 rounded-lg flex items-center gap-1">⚪ Tròn</button>
+              <button onClick={() => addElement('square')} className="bg-white/10 hover:bg-white/20 text-white text-[10px] px-3 py-1.5 rounded-lg flex items-center gap-1">⬜ Vuông</button>
+              <div className="w-px h-4 bg-white/10 mx-1"></div>
+              {canvasState.selectedId && (
+                <div className="flex items-center gap-2">
+                  <input type="color" className="w-6 h-6 rounded border-none bg-transparent cursor-pointer" onChange={(e) => updateElementColor(e.target.value)} />
+                  <button onClick={() => removeElement(canvasState.selectedId)} className="text-red-400 hover:text-red-300"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              )}
+            </div>
+            <div className="flex-1 bg-white rounded-xl relative overflow-hidden shadow-inner">
+              {canvasState.elements.map((el) => (
+                <div 
+                  key={el.id} 
+                  onClick={(e) => {e.stopPropagation(); setCanvasState({...canvasState, selectedId: el.id})}}
+                  className={`absolute cursor-move group ${el.type === 'circle' ? 'rounded-full' : 'rounded-sm'} shadow-md`}
+                  style={{ top: `${el.y}%`, left: `${el.x}%`, width: '40px', height: '40px', backgroundColor: el.color, border: canvasState.selectedId === el.id ? '2px solid #3b82f6' : 'none' }}
+                >
+                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-[8px] px-1 rounded opacity-0 group-hover:opacity-100">Kéo</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      case 3: // Hình ảnh
+        return (
+          <div className="flex flex-col h-full items-center justify-center space-y-6">
+             <div className="relative group">
+                <div className="w-40 h-40 rounded-full border-[6px] border-white shadow-2xl overflow-hidden bg-white/10 flex items-center justify-center transition-all">
+                  {canvasState.hasImage ? (
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400" alt="Avatar" className="w-full h-full object-cover animate-in fade-in zoom-in duration-500" />
+                  ) : (
+                    <div className="text-center">
+                      <ImageIcon className="text-white/20 w-12 h-12 mx-auto mb-2" />
+                      <p className="text-[10px] text-white/30 font-bold uppercase tracking-wider">Khung chứa ảnh</p>
+                    </div>
+                  )}
+                </div>
+             </div>
+             <button 
+              onClick={() => setCanvasState({...canvasState, hasImage: true})}
+              className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-2xl font-black flex items-center gap-3 shadow-xl transition-all active:scale-95"
+             >
+               <Upload className="w-5 h-5" /> Tải ảnh lên ngay
+             </button>
+          </div>
+        );
+      case 4: // Văn bản
+        return (
+          <div className="flex flex-col h-full space-y-4">
+            <div className="flex gap-2 items-center bg-white/5 p-2 rounded-xl">
+              <select 
+                className="bg-white/10 text-white text-xs p-1 rounded border-none outline-none"
+                onChange={(e) => setCanvasState({...canvasState, fontFamily: e.target.value})}
+              >
+                {FONTS.map(f => <option key={f.class} value={f.class} className="text-black">{f.name}</option>)}
+              </select>
+              <div className="flex gap-1">
+                <button className="w-6 h-6 bg-white/10 text-white text-[10px] rounded hover:bg-white/20">B</button>
+                <button className="w-6 h-6 bg-white/10 text-white text-[10px] rounded hover:bg-white/20 italic">I</button>
+              </div>
+            </div>
+            <textarea 
+              className="bg-white/5 border border-white/10 p-3 rounded-xl text-white text-sm focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+              placeholder="Nhập chữ của bạn..."
+              rows="2"
+              onChange={(e) => setCanvasState({...canvasState, text: e.target.value})}
+            />
+            <div className="flex-1 bg-white rounded-xl shadow-inner flex items-center justify-center p-4">
+              <p className={`text-3xl font-bold text-slate-800 text-center break-words ${canvasState.fontFamily}`}>
+                {canvasState.text || 'Thiết kế của tôi'}
+              </p>
+            </div>
+          </div>
+        );
+      case 5: // Màu sắc
+        return (
+          <div className="flex flex-col h-full space-y-6">
+            <div className="grid grid-cols-4 gap-2">
+              {COLORS.map(color => (
+                <button 
+                  key={color} 
+                  onClick={() => setCanvasState({...canvasState, bgColor: color})}
+                  className={`aspect-square rounded-xl border-2 transition-all ${canvasState.bgColor === color ? 'border-white scale-110 shadow-lg' : 'border-transparent'}`}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
+            <div className="flex-1 rounded-3xl transition-all duration-700 shadow-2xl relative overflow-hidden" style={{ backgroundColor: canvasState.bgColor }}>
+               <div className="absolute inset-0 flex items-center justify-center opacity-10">
+                  <Palette className="w-24 h-24 text-black" />
+               </div>
+               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase text-black/30 tracking-widest">
+                 Canvas Background
+               </div>
+            </div>
+          </div>
+        );
+      case 6: // Xuất bản
+        return (
+          <div className="flex flex-col items-center justify-center h-full space-y-6">
+            <div className="relative">
+              <div className="w-48 h-48 bg-white shadow-2xl rounded-2xl p-4 flex flex-col justify-between transform -rotate-3">
+                <div className="h-24 rounded-lg" style={{ backgroundColor: canvasState.bgColor }}>
+                   {canvasState.hasImage && <div className="w-10 h-10 rounded-full border-2 border-white m-2 bg-gray-200"></div>}
+                </div>
+                <div className="space-y-2 mt-4">
+                  <div className="h-3 w-full bg-gray-100 rounded"></div>
+                  <div className="h-3 w-2/3 bg-gray-100 rounded"></div>
+                </div>
+              </div>
+              <div className="absolute -top-4 -right-4 bg-yellow-400 text-black font-black p-2 rounded-lg text-[10px] shadow-lg animate-bounce">TUYỆT VỜI!</div>
+            </div>
+            <div className="flex gap-3">
+              <button 
+                className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-2xl font-black shadow-xl flex items-center gap-3 transition-all active:scale-95"
+                onClick={() => {
+                  const alertBox = document.createElement('div');
+                  alertBox.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-3xl shadow-2xl z-50 text-center border-4 border-green-500";
+                  alertBox.innerHTML = "<h3 class='font-black text-xl mb-2'>🎉 CHÚC MỪNG!</h3><p class='text-gray-600'>Bạn đã hoàn thành khóa thực hành cơ bản.</p>";
+                  document.body.appendChild(alertBox);
+                  setTimeout(() => alertBox.remove(), 3000);
+                }}
+              >
+                <Download className="w-5 h-5" /> Tải xuống ngay
+              </button>
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex flex-col items-center py-12 px-4 font-sans text-slate-900">
+      {/* Header */}
+      <div className="max-w-5xl w-full mb-10 text-center">
+        <h1 className="text-6xl font-black text-indigo-900 mb-4 tracking-tighter flex items-center justify-center gap-4">
+           <span className="bg-indigo-600 text-white px-4 rounded-2xl">C</span>
+           <span>CANVA ACADEMY</span>
+        </h1>
+        <p className="text-slate-500 text-lg font-medium">Hệ thống thực hành thiết kế trực quan đa phương thức</p>
+      </div>
+
+      <div className="max-w-7xl w-full grid grid-cols-1 xl:grid-cols-12 gap-10">
+        
+        {/* Left Column: Instruction Card (5/12) */}
+        <div className="xl:col-span-5 bg-white rounded-[3rem] shadow-2xl shadow-indigo-200/50 overflow-hidden flex flex-col border border-indigo-50">
+          <div className={`p-8 sm:p-12 ${steps[currentStep].color} flex-1 transition-colors duration-700`}>
+            <div className="flex items-center justify-between mb-10">
+              <div className="p-5 bg-white rounded-3xl shadow-xl shadow-indigo-100 text-indigo-600 border border-indigo-50">
+                {steps[currentStep].icon}
+              </div>
+              <div className="text-right">
+                <p className="text-xs font-black text-indigo-300 uppercase tracking-widest mb-1">Cấp độ</p>
+                <div className="flex items-center gap-2">
+                   <div className="text-3xl font-black text-indigo-900">{currentStep + 1}</div>
+                   <div className="text-slate-400 text-sm font-bold">/ {steps.length}</div>
+                </div>
+              </div>
+            </div>
+
+            <h2 className="text-4xl font-black text-slate-900 mb-6 tracking-tight leading-none">{steps[currentStep].title}</h2>
+            <p className="text-slate-500 mb-10 leading-relaxed text-lg font-medium">{steps[currentStep].content}</p>
+
+            <div className="space-y-4">
+              {steps[currentStep].details.map((detail, index) => (
+                <div key={index} className="flex items-center space-x-4 bg-white/80 p-5 rounded-3xl border border-white shadow-sm hover:shadow-md transition-shadow">
+                  <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                  </div>
+                  <span className="font-bold text-slate-700">{detail}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Footer Nav */}
+          <div className="p-8 bg-white flex items-center justify-between">
+            <button 
+              onClick={prevStep} 
+              disabled={currentStep === 0}
+              className="group flex items-center gap-2 text-slate-400 hover:text-indigo-600 disabled:opacity-30 transition-all font-black uppercase text-xs tracking-widest"
+            >
+              <div className="p-2 rounded-full border-2 border-slate-100 group-hover:border-indigo-200 transition-all">
+                <ChevronLeft className="w-5 h-5" />
+              </div>
+              Lùi lại
+            </button>
+
+            <div className="flex gap-2">
+              {steps.map((_, i) => (
+                <div key={i} className={`h-2 rounded-full transition-all duration-500 ${i === currentStep ? 'w-10 bg-indigo-600' : 'w-2 bg-slate-200'}`} />
+              ))}
+            </div>
+
+            <button 
+              onClick={nextStep}
+              className={`px-10 py-4 rounded-[1.5rem] font-black text-white transition-all shadow-xl active:scale-95 flex items-center gap-2 ${currentStep === steps.length -1 ? 'bg-green-500 shadow-green-200' : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200'}`}
+            >
+              {currentStep === steps.length - 1 ? 'Hoàn tất' : 'Kế tiếp'}
+              {currentStep !== steps.length - 1 && <ChevronRight className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Right Column: Advanced Simulated Area (7/12) */}
+        <div className="xl:col-span-7 bg-slate-900 rounded-[3rem] shadow-2xl p-10 flex flex-col border-t-4 border-indigo-500/30">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-col">
+               <div className="flex items-center gap-2 text-indigo-400 mb-1">
+                 <MousePointer2 className="w-4 h-4" />
+                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Editor Simulator v2.0</span>
+               </div>
+               <p className="text-white font-bold text-sm">Hành động: {steps[currentStep].title}</p>
+            </div>
+            <div className="flex gap-2">
+              <div className="w-4 h-4 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
+                 <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></div>
+              </div>
+              <div className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[9px] font-black text-white/40 uppercase tracking-widest">Live Preview</div>
+            </div>
+          </div>
+
+          <div className="flex-1 bg-slate-800/40 rounded-[2.5rem] border border-white/10 p-10 flex flex-col relative overflow-hidden backdrop-blur-3xl">
+            {/* Background pattern */}
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
+            
+            <div className="absolute top-6 left-6 flex items-center gap-2 text-white/20 select-none">
+              <Layers className="w-4 h-4" />
+              <span className="text-[10px] font-black">CANVAS_WORKSPACE_ROOT</span>
+            </div>
+
+            {/* Instruction Bubble */}
+            <div className="absolute top-6 right-6 flex items-center gap-3 bg-indigo-600/20 text-indigo-300 px-5 py-3 rounded-2xl border border-indigo-500/20 max-w-[250px] animate-in slide-in-from-right duration-700">
+               <Lightbulb className="w-10 h-10 text-yellow-400 shrink-0" />
+               <p className="text-[11px] font-bold leading-tight">{steps[currentStep].practice}</p>
+            </div>
+            
+            {/* Main Interactive Area */}
+            <div className="flex-1 mt-10">
+              {renderSimulatedArea()}
+            </div>
+          </div>
+          
+          <div className="mt-8 flex justify-center gap-10">
+             <div className="flex items-center gap-2 text-white/30 italic text-[11px]">
+                <Maximize2 className="w-3 h-3" />
+                <span>Thao tác trực tiếp trên giao diện để ghi nhớ</span>
+             </div>
+             <div className="flex items-center gap-2 text-white/30 italic text-[11px]">
+                <TypeIcon className="w-3 h-3" />
+                <span>Mô phỏng đầy đủ các tính năng cơ bản</span>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Access Grid */}
+      <div className="max-w-6xl w-full mt-14 grid grid-cols-4 sm:grid-cols-7 gap-6 px-2">
+        {steps.map((step, idx) => (
+          <button
+            key={step.id}
+            onClick={() => setCurrentStep(idx)}
+            className={`flex flex-col items-center p-5 rounded-[2rem] transition-all duration-500 group ${
+              idx === currentStep 
+              ? 'bg-white shadow-2xl shadow-indigo-100 ring-4 ring-indigo-500 -translate-y-3' 
+              : 'bg-white/40 text-slate-400 hover:bg-white/80 hover:-translate-y-1'
+            }`}
+          >
+            <div className={`mb-3 transition-transform group-hover:scale-110 ${idx === currentStep ? 'text-indigo-600' : 'text-slate-400 opacity-50'}`}>
+              {React.cloneElement(step.icon, { className: 'w-7 h-7' })}
+            </div>
+            <span className={`text-[10px] font-black uppercase tracking-widest ${idx === currentStep ? 'text-indigo-900' : ''}`}>Bước {step.id}</span>
+          </button>
+        ))}
+      </div>
+
+      <footer className="mt-20 pb-10 text-slate-400 text-xs text-center">
+        <p className="mb-2">Học bằng cách trải nghiệm mô phỏng tăng khả năng ứng dụng thực tế.</p>
+        <p className="font-bold text-slate-300">© 2024 CANVA ACADEMY - PHÁT TRIỂN BỞI GEMINI</p>
+      </footer>
+    </div>
+  );
+}
